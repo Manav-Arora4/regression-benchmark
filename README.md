@@ -2,13 +2,10 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Scikit-Learn](https://img.shields.io/badge/scikit--learn-1.4%2B-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![XGBoost](https://img.shields.io/badge/XGBoost-2.0%2B-EB5424?logo=xgboost&logoColor=white)](https://xgboost.readthedocs.io/)
-[![LightGBM](https://img.shields.io/badge/LightGBM-4.3%2B-brightgreen)](https://lightgbm.readthedocs.io/)
-[![CatBoost](https://img.shields.io/badge/CatBoost-1.2%2B-yellow)](https://catboost.ai/)
 [![Dataset](https://img.shields.io/badge/Dataset-BTS%20Flight%202024%20(6.97M%20rows)-blue)](https://www.kaggle.com/datasets/hrishitpatil/flight-data-2024)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **A publication-grade machine learning research study comparing eleven (11) regression algorithms on 6.97 million flight records with strict pre-departure leakage prevention, reproducible pipelines, and an in-depth scientific paper.**
+> **A publication-grade machine learning research study comparing seven (7) regression algorithms on 6.97 million flight records with strict pre-departure leakage prevention, reproducible pipelines, and an in-depth scientific paper.**
 
 📄 **Read the Full Academic Paper**: [RESEARCH_PAPER.md](RESEARCH_PAPER.md)
 
@@ -21,7 +18,7 @@ Flight delays cost the global aviation industry tens of billions of dollars annu
 ### 🎯 Key Empirical Findings
 - 🥇 **Ridge Regression ($L_2$) is the Recommended Production Model**: Achieves top-tier accuracy ($R^2 = 0.9469$, $\text{RMSE} = 13.397\text{ min}$) with blazing training convergence ($69.73\text{ seconds}$ on 5.57M training rows) and ultra-low prediction latency ($3.66\text{s}$ per 1.39M test samples $\approx 2.6\mu\text{s}$ per flight).
 - 🔍 **Departure Delay Dominance**: In real-world commercial flight operations, departure delay ($\text{dep\_delay}$) acts as a dominant near-linear driver of arrival delay, allowing regularized linear models to match complex non-linear models while maintaining full interpretability and microsecond inference times.
-- ⚠️ **The High-Cardinality Subspace Dilemma in Random Forests**: Demonstrates both mathematically and empirically why standard $\sqrt{p}$ subspace sampling in Random Forests fails ($R^2 = 0.1990$) when nominal variables are one-hot encoded into thousands of sparse columns, while histogram-based GBDT frameworks seamlessly handle the high-dimensional feature space.
+- ⚠️ **The High-Cardinality Subspace Dilemma in Random Forests**: Demonstrates both mathematically and empirically why standard $\sqrt{p}$ subspace sampling in Random Forests fails ($R^2 = 0.1990$) when nominal variables are one-hot encoded into thousands of sparse columns.
 
 ---
 
@@ -41,8 +38,7 @@ flowchart TD
     J --> K[Linear & Polynomial Models]
     J --> L[Regularized: Ridge, Lasso, ElasticNet]
     J --> M[Decision Trees & Random Forest]
-    J --> N[Gradient Boosting: XGBoost, LightGBM, CatBoost]
-    K & L & M & N --> O[Standardized Metric Evaluation<br>MAE, MSE, RMSE, R², Adj R², Latency]
+    K & L & M --> O[Standardized Metric Evaluation<br>MAE, MSE, RMSE, R², Adj R², Latency]
     O --> P[Model Comparison & Benchmark Artifacts]
 ```
 
@@ -85,14 +81,12 @@ A cornerstone of this study is enforcing an operational pre-departure informatio
 ## 📂 Repository Structure
 
 ```text
-Flight-Delay-Regression/
+regression-benchmark/
 ├── data/                                # Dataset storage (raw and processed)
 │   ├── README.md                        # Kaggle dataset download guide
 │   ├── flight_data_2024.csv             # Full raw BTS dataset (6.97M rows)
 │   ├── flight_data_2024_sample.csv      # Prototyping subset
 │   └── flight_data_2024_data_dict.csv   # Field descriptions
-├── figures/                             # High-resolution exported diagnostic plots
-│   └── model_comparison_metrics_runtime.png
 ├── models/                              # Serialized trained models and metrics
 │   ├── model_results.csv                # Benchmark metrics logging table
 │   ├── linear_regression.joblib
@@ -115,10 +109,10 @@ Flight-Delay-Regression/
 │   ├── 10_ElasticNet.ipynb / .executed.ipynb
 │   ├── 11_Decision_Tree.ipynb / .executed.ipynb
 │   ├── 12_Random_Forest.ipynb / .executed.ipynb
-│   ├── 13_Gradient_Boosting.ipynb
-│   ├── 14_XGBoost.ipynb
-│   ├── 15_LightGBM.ipynb
-│   ├── 16_CatBoost.ipynb
+│   ├── 13_Gradient_Boosting.ipynb     # Not yet run; not part of the benchmark
+│   ├── 14_XGBoost.ipynb               # Not yet run; not part of the benchmark
+│   ├── 15_LightGBM.ipynb              # Not yet run; not part of the benchmark
+│   ├── 16_CatBoost.ipynb              # Not yet run; not part of the benchmark
 │   └── 17_Model_Comparison.ipynb
 ├── scripts/                             # Automation scripts
 │   ├── generate_notebooks.py            # Programmatic notebook generator
@@ -144,8 +138,8 @@ Flight-Delay-Regression/
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Manav-Arora4/Flight-Delay-Regression.git
-cd Flight-Delay-Regression
+git clone https://github.com/Manav-Arora4/regression-benchmark.git
+cd regression-benchmark
 ```
 
 ### 2. Set Up Virtual Environment & Dependencies
@@ -192,7 +186,7 @@ If you use this benchmark, methodology, or codebase in your academic research or
   author={Arora, Manav},
   journal={GitHub Machine Learning Research Portfolio},
   year={2026},
-  url={https://github.com/Manav-Arora4/Flight-Delay-Regression}
+  url={https://github.com/Manav-Arora4/regression-benchmark}
 }
 ```
 
