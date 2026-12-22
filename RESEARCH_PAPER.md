@@ -1,15 +1,15 @@
 # Comparative Empirical Analysis of Linear, Regularized, and Tree-Based Regression Algorithms for Real-Time Flight Arrival Delay Prediction on Large-Scale Tabular Data
 
 **Author**: Manav Arora  
-**Repository**: [Flight Delay Prediction — Regression Algorithm Comparison](https://github.com/Manav-Arora4/Flight-Delay-Regression)  
+**Repository**: [Flight Delay Prediction — Regression Algorithm Comparison](https://github.com/Manav-Arora4/regression-benchmark)  
 **Date**: August 2026  
-**Keywords**: Supervised Machine Learning, Tabular Regression, Flight Arrival Delay, Target Leakage Prevention, Ordinary Least Squares, Ridge, Lasso, ElasticNet, Decision Trees, Random Forests, Gradient Boosting, XGBoost, LightGBM, CatBoost.
+**Keywords**: Supervised Machine Learning, Tabular Regression, Flight Arrival Delay, Target Leakage Prevention, Ordinary Least Squares, Ridge, Lasso, ElasticNet, Decision Trees, Random Forests.
 
 ---
 
 ## Executive Abstract
 
-Flight arrival delay prediction is a foundational problem in commercial aviation logistics, air traffic management, and airline operations, directly impacting billions of dollars in fuel costs, crew scheduling overhead, and passenger disruption. This research paper presents a comprehensive, leakage-safe empirical study evaluating **eleven regression algorithms** across **6.97 million flight records** from the 2024 United States Bureau of Transportation Statistics (BTS) dataset.
+Flight arrival delay prediction is a foundational problem in commercial aviation logistics, air traffic management, and airline operations, directly impacting billions of dollars in fuel costs, crew scheduling overhead, and passenger disruption. This research paper presents a comprehensive, leakage-safe empirical study evaluating **seven regression algorithms** across **6.97 million flight records** from the 2024 United States Bureau of Transportation Statistics (BTS) dataset.
 
 We establish a strict pre-departure information boundary, excluding all post-takeoff and post-landing operational metrics (such as actual arrival time, elapsed flight duration, taxi-in/taxi-out durations, wheels-on/off events, and post-hoc delay causation breakdowns) to prevent target leakage. We implement an isolated, leakage-free preprocessing pipeline within `scikit-learn` combining median imputation, continuous feature standardization, and high-cardinality sparse one-hot encoding for carriers, origins, destinations, and routes. 
 
@@ -21,12 +21,8 @@ We systematically analyze the mathematical formulations, optimization objectives
 5. **ElasticNet ($L_1 + L_2$ Regularization)**
 6. **Decision Tree Regressor (CART)**
 7. **Random Forest Regressor (Bootstrap Aggregation & Subspace Sampling)**
-8. **Gradient Boosting Decision Trees (GBDT)**
-9. **XGBoost Regressor (Extreme Gradient Boosting with Second-Order Taylor Expansions)**
-10. **LightGBM Regressor (Gradient-Based One-Side Sampling & Exclusive Feature Bundling)**
-11. **CatBoost Regressor (Oblivious Decision Trees & Ordered Target Statistics)**
 
-Our empirical results demonstrate that regularized linear baselines (**Ridge Regression**: $R^2 = 0.9469$, $\text{RMSE} = 13.397\text{ min}$, train time: $69.73\text{s}$) achieve state-of-the-art predictive performance while delivering ultra-low prediction latency ($3.66\text{s}$ per 1.39M test samples). Furthermore, we provide a theoretical and empirical post-mortem explaining why standard Random Forest subspace feature sampling ($\sqrt{p}$) suffers severe performance degradation ($R^2 = 0.1990$) when exposed to high-cardinality one-hot feature matrices, and demonstrate how histogram-based gradient boosting frameworks successfully circumvent this curse of dimensionality.
+Our empirical results demonstrate that regularized linear baselines (**Ridge Regression**: $R^2 = 0.9469$, $\text{RMSE} = 13.397\text{ min}$, train time: $69.73\text{s}$) achieve state-of-the-art predictive performance while delivering ultra-low prediction latency ($3.66\text{s}$ per 1.39M test samples). Furthermore, we provide a theoretical and empirical post-mortem explaining why standard Random Forest subspace feature sampling ($\sqrt{p}$) suffers severe performance degradation ($R^2 = 0.1990$) when exposed to high-cardinality one-hot feature matrices.
 
 ---
 
@@ -47,7 +43,7 @@ $$\mathcal{R}_{\text{emp}}(f) = \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}(y_i, f(\m
 ### 1.3 Core Research Questions
 This study addresses three fundamental research questions:
 1. **RQ1 (Linearity vs. Non-Linearity)**: *When conditioned on pre-departure covariates (specifically departure delay, scheduled flight duration, and calendar signals), do non-linear tree-based ensembles provide statistically significant accuracy improvements over convex linear formulations?*
-2. **RQ2 (The High-Cardinality Subspace Dilemma)**: *How does high-cardinality one-hot categorical encoding (airports, route pairs) affect tree-splitting dynamics and random feature subspace selection across bagging vs. boosting architectures?*
+2. **RQ2 (The High-Cardinality Subspace Dilemma)**: *How does high-cardinality one-hot categorical encoding (airports, route pairs) affect tree-splitting dynamics and random feature subspace selection in a single decision tree versus a bagged Random Forest?*
 3. **RQ3 (Operational Production Viability)**: *What is the Pareto-optimal trade-off between training convergence time, memory footprint, inference throughput, and predictive root mean squared error for real-time airline operations?*
 
 ---
@@ -121,25 +117,25 @@ All engineered features are constructed purely from scheduled attributes and dep
 
 ---
 
-## 3. Mathematical Foundations of the 11 Regression Algorithms
+## 3. Mathematical Foundations of the 7 Regression Algorithms
 
 ```
-================================================================================================
-                               REGRESSION ALGORITHM TAXONOMY
-================================================================================================
+================================================================================
+                       REGRESSION ALGORITHM TAXONOMY
+================================================================================
 
-      +-----------------------------------------+-----------------------------------------+
-      |                                         |                                         |
-      v                                         v                                         v
-+------------------+                   +------------------+                     +------------------+
-|  Linear Models   |                   |  Tree Regressors |                     | Ensemble Boosting|
-+------------------+                   +------------------+                     +------------------+
-| - OLS Linear     |                   | - Decision Tree  |                     | - Gradient Boost |
-| - Polynomial     |                   |   (CART)         |                     | - XGBoost (Hist) |
-| - Ridge (L2)     |                   | - Random Forest  |                     | - LightGBM (GOSS)|
-| - Lasso (L1)     |                   |   (Bagging)      |                     | - CatBoost       |
-| - ElasticNet     |                   +------------------+                     +------------------+
-+------------------+
+              +-----------------------------+-----------------------------+
+              |                                                           |
+              v                                                           v
+     +------------------+                                       +------------------+
+     |  Linear Models   |                                       |  Tree Regressors |
+     +------------------+                                       +------------------+
+     | - OLS Linear     |                                       | - Decision Tree  |
+     | - Polynomial     |                                       |   (CART)         |
+     | - Ridge (L2)     |                                       | - Random Forest  |
+     | - Lasso (L1)     |                                       |   (Bagging)      |
+     | - ElasticNet     |                                       +------------------+
+     +------------------+
 ```
 
 ---
@@ -234,54 +230,6 @@ The ensemble variance satisfies:
 $$\operatorname{Var}(f_{\text{RF}}(\mathbf{x})) = \rho \sigma^2 + \frac{1-\rho}{B} \sigma^2$$
 
 Where $\rho$ is the pairwise tree correlation and $\sigma^2$ is individual tree variance.
-
----
-
-### 3.8 Gradient Boosted Decision Trees (Friedman's GBDT)
-Gradient Boosting constructs an additive model in stage-wise functional space:
-
-$$F_M(\mathbf{x}) = F_0(\mathbf{x}) + \sum_{m=1}^{M} \gamma_m h_m(\mathbf{x})$$
-
-Where $F_0(\mathbf{x}) = \arg\min_\gamma \sum_{i=1}^N \mathcal{L}(y_i, \gamma) = \bar{y}$. At iteration $m$, the algorithm computes the negative gradient (pseudo-residuals) of the loss function:
-
-$$r_{im} = -\left[ \frac{\partial \mathcal{L}(y_i, F(\mathbf{x}_i))}{\partial F(\mathbf{x}_i)} \right]_{F(\mathbf{x}) = F_{m-1}(\mathbf{x})} = y_i - F_{m-1}(\mathbf{x}_i)$$
-
-A regression tree $h_m(\mathbf{x})$ is fitted to the pseudo-residuals $\{(\mathbf{x}_i, r_{im})\}_{i=1}^N$, and the model updates with shrinkage learning rate $\eta$:
-
-$$F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta \sum_{j=1}^{J_m} \gamma_{jm} \mathbb{I}(\mathbf{x} \in R_{jm})$$
-
----
-
-### 3.9 XGBoost Regressor (Extreme Gradient Boosting)
-XGBoost optimizes a second-order Taylor approximation of the objective function incorporating explicit tree complexity regularization $\Omega(f)$:
-
-$$\mathcal{Obj}^{(t)} \approx \sum_{i=1}^{N} \left[ g_i f_t(\mathbf{x}_i) + \frac{1}{2} h_i f_t^2(\mathbf{x}_i) \right] + \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2$$
-
-Where $g_i = \frac{\partial \mathcal{L}(y_i, \hat{y}^{(t-1)})}{\partial \hat{y}^{(t-1)}}$ and $h_i = \frac{\partial^2 \mathcal{L}(y_i, \hat{y}^{(t-1)})}{\partial (\hat{y}^{(t-1)})^2}$. For squared loss, $g_i = \hat{y}^{(t-1)} - y_i$ and $h_i = 1$. The optimal leaf weight $w_j^*$ for leaf $j$ is:
-
-$$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda} = -\frac{G_j}{H_j + \lambda}$$
-
-The split quality gain score is given by:
-
-$$\mathcal{L}_{\text{split}} = \frac{1}{2} \left[ \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda} \right] - \gamma$$
-
-With `tree_method='hist'`, continuous features are pre-binned into discrete histograms, reducing split evaluation complexity from $O(N \cdot p \log N)$ to $O(N_{\text{bins}} \cdot p)$.
-
----
-
-### 3.10 LightGBM (Light Gradient Boosting Machine)
-LightGBM introduces two innovations specifically engineered for large datasets with high feature dimensionality:
-1. **Gradient-Based One-Side Sampling (GOSS)**: Retains instances with large gradients ($g_i > \text{threshold}$, the top $a \times 100\%$) and randomly subsamples instances with small gradients ($b \times 100\%$). It amplifies the small-gradient samples by $\frac{1-a}{b}$ to preserve the original data distribution without calculating splits across all $5.5\text{M}$ points.
-2. **Exclusive Feature Bundling (EFB)**: Identifies mutually exclusive sparse features (such as one-hot dummy columns from non-overlapping categorical sets) and bundles them into single dense features, drastically reducing the effective feature dimension.
-
----
-
-### 3.11 CatBoost Regressor
-CatBoost addresses target leakage in categorical gradient boosting via **Ordered Boosting** and **Target Statistics (TS)**. For categorical features, CatBoost replaces level $x_{i, k}$ with an expected target statistic computed strictly over a random permutation $\sigma$:
-
-$$\hat{x}_{\sigma(p), k} = \frac{\sum_{j=1}^{p-1} \mathbb{I}(x_{\sigma(j), k} = x_{\sigma(p), k}) \cdot y_{\sigma(j)} + a \cdot P}{\sum_{j=1}^{p-1} \mathbb{I}(x_{\sigma(j), k} = x_{\sigma(p), k}) + a}$$
-
-Where $P$ is the prior and $a > 0$ is a smoothing weight. Furthermore, CatBoost employs **oblivious (symmetric) trees**, where the same splitting condition is applied across all nodes at the same tree depth, preventing overfitting and accelerating GPU/CPU batch inference.
 
 ---
 
@@ -382,9 +330,8 @@ $$P(\text{dep\_delay} \in \mathcal{S}_{\text{split}}) = \frac{\binom{p-1}{m-1}}{
 
 Over $99.1\%$ of all tree nodes were forced to split purely on sparse airport dummy indicators (which contain almost zero variance individually), completely missing the dominant $\text{dep\_delay}$ signal at the critical top levels of the tree.
 
-**Contrast with GBDT / Hist-Boosting**:
+**Contrast with a single Decision Tree**:
 - **Decision Tree (CART)** checks **all** $p$ features ($m = p$), easily picking $\text{dep\_delay}$ at Node 0 and achieving $R^2 = 0.9438$.
-- **Histogram-based GBDTs (XGBoost, LightGBM, CatBoost)** bin continuous features and evaluate global gradients, completely bypassing the sparse subspace dilution problem.
 
 ### 6.3 Regularization Comparison: Ridge ($L_2$) vs. Lasso ($L_1$) vs. ElasticNet
 - **Ridge ($L_2$)** proved to be the fastest and most stable model ($69.73\text{s}$ total train time, $\text{RMSE} = 13.397\text{ min}$). By shrinking non-influential route coefficients smoothly toward zero without forcing hard sparsity, it preserved subtle carrier-route delay compensations across all airports.
@@ -433,12 +380,13 @@ For real-time operational deployment, **Ridge Regression** represents the defini
 
 ## 9. Conclusions & Future Work
 
-This research presented a rigorous, leakage-free empirical benchmark of eleven regression algorithms on a massive 7-million-row aviation dataset. Our key conclusions:
+This research presented a rigorous, leakage-free empirical benchmark of seven regression algorithms on a massive 7-million-row aviation dataset. Our key conclusions:
 1. **Convex Linear Formulations Excel under Kinematic Constraints**: When departure delay is known, linear models with $L_2$ shrinkage (Ridge) provide state-of-the-art accuracy ($\text{RMSE} = 13.39\text{ min}$, $R^2 = 0.9469$) with unbeatable computational efficiency ($69\text{s}$ train time, $2.6\mu\text{s}$ latency).
 2. **Subspace Sampling in High-Dimensional One-Hot Spaces Must Be Handled with Care**: Random forest subspace selection ($\sqrt{p}$) suffers severe performance breakdown when nominal one-hot features outnumber continuous physical features by orders of magnitude.
 3. **Reproducibility & Modularity**: The complete codebase, preprocessors, serialized models, and diagnostic notebooks are published open-source.
 
 ### Future Work
+- Benchmarking gradient-boosted trees (scikit-learn GBDT, XGBoost, LightGBM, CatBoost) on the same split, to test whether histogram-based boosting avoids the subspace dilution seen in Random Forest.
 - Incorporating National Oceanic and Atmospheric Administration (NOAA) hourly terminal weather grids.
 - Exploring Deep Neural Network embeddings (Entity Embeddings for categorical route and airport IDs).
 - Deploying the Ridge regression pipeline into a real-time FastAPI microservice containerized with Docker and ONNX runtime.
@@ -465,6 +413,6 @@ This research presented a rigorous, leakage-free empirical benchmark of eleven r
   author={Arora, Manav},
   journal={GitHub Machine Learning Research Portfolio},
   year={2026},
-  url={https://github.com/Manav-Arora4/Flight-Delay-Regression}
+  url={https://github.com/Manav-Arora4/regression-benchmark}
 }
 ```
